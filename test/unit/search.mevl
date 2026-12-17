@@ -1,0 +1,109 @@
+use hex.search
+use std.text
+use test.unit.bytes
+use test.unit.check
+
+# a file held in a text, read in chunks of a size as file.read would give them
+fun look(file: str, query: str, from: num, chunk: num) num do
+    var q:     search.query = search.parse(query)
+    var s:     search.state = search.start(q.pattern, from, file.len)
+    var reads: num          = 0
+    for not s.done do
+        var n: num = search.want(s, chunk)
+        search.feed(s, file[s.next + 1..s.next + n])
+        reads = reads + 1
+        if reads > 100000 do
+            fail "the search never ended"
+        end
+    end
+    ret s.found
+end
+
+# the first match at or after from, wrapping, by looking at every offset
+fun naive(file: str, query: str, from: num) num do
+    var p: search.pattern = search.parse(query).pattern
+    var n: num            = p.bytes.len
+    for k in 0..file.len - 1 do
+        var at: num = (from + k) % file.len
+        if at + n <= file.len and search.fits(p, file, at + 1) do
+            ret at
+        end
+    end
+    ret -1
+end
+
+check.eq("hex kind", search.parse("de ad").kind, "hex")
+check.eq("text kind", search.parse("hello").kind, "text")
+check.eq("quoted kind", search.parse("\"cafe\"").kind, "text")
+check.eq("quoted bytes", search.parse("\"cafe\"").pattern.bytes, "cafe")
+check.eq("bare hex word", search.parse("cafe").kind, "hex")
+check.eq("odd hex is text", search.parse("abc").kind, "text")
+check.eq("empty", search.parse("").why, "nothing to look for")
+check.eq("empty quotes", search.parse("\"\"").why, "nothing to look for")
+var p: search.pattern = search.parse("41 ?? 43 44 ?? 46").pattern
+check.eq("anchor", p.anchor, "CD")
+check.eq("lead", p.lead, 3)
+check.eq("wild", p.wild, [false, true, false, false, true, false])
+check.eq("all wild anchor", search.parse("????").pattern.anchor, "")
+
+var file: str = "xxABCDEFxxAzCDyFxxhello world" + bytes.of([0, 1, 2]) + "xx"
+check.eq("text", look(file, "hello", 0, 4096), 18)
+check.eq("hex", look(file, "00 01 02", 0, 4096), 29)
+check.eq("wild", look(file, "41 ?? 43 44 ?? 46", 0, 4096), 2)
+check.eq("wild after", look(file, "41 ?? 43 44 ?? 46", 3, 4096), 10)
+check.eq("wraps", look(file, "41 ?? 43 44 ?? 46", 11, 4096), 2)
+check.eq("none", look(file, "zzz", 0, 4096), -1)
+check.eq("none wrapping", look(file, "zzz", 7, 4096), -1)
+check.eq("at the start", look(file, "\"xxA\"", 0, 4096), 0)
+check.eq("all wild", look(file, "?? ??", 5, 4096), 5)
+check.eq("whole file", look(file, "\"" + file + "\"", 0, 4096), 0)
+check.eq("longer than file", look(file, "\"" + file + "x\"", 0, 4096), -1)
+check.eq("empty file", look("", "41", 0, 4096), -1)
+
+# matches across every chunk boundary, for every chunk size, from every start
+var bad:   num = 0
+var tried: num = 0
+for q in ["hello", "41 ?? 43 44 ?? 46", "\"xx\"", "00 01 02", "?? 7a", "64 79", "\"Fxxh\""] do
+    for chunk in 1..9 do
+        for from in 0..file.len - 1 do
+            tried = tried + 1
+            var got:  num = look(file, q, from, chunk)
+            var want: num = naive(file, q, from)
+            if got != want do
+                bad = bad + 1
+                check.eq("{q} from {from} in chunks of {chunk}", got, want)
+            end
+        end
+    end
+end
+check.eq("chunked searches agree with looking at every offset, of {tried}", bad, 0)
+
+# a match that begins before the start, found on the second pass across a boundary
+check.eq("second pass reaches past the start", look("abcdef", "\"cde\"", 3, 2), 2)
+
+# an unreadable file ends the search
+var s: search.state = search.start(search.parse("41").pattern, 0, 10)
+search.feed(s, nil)
+check.yes("unreadable ends", s.done)
+check.eq("unreadable finds nothing", s.found, -1)
+
+# a file shorter than it was said to be ends the pass at the short read
+check.eq("short file", look("ab", "\"b\"", 0, 4096), 1)
+
+# a large file is read in pieces, never whole
+var big: str = "\0"
+for big.len < 1000000 do
+    big = big + big
+end
+big = big[..1000000] + "needle" + big[..10]
+var bs:   search.state = search.start(search.plain("needle"), 0, big.len)
+var most: num          = 0
+for not bs.done do
+    var n: num = search.want(bs, 65536)
+    if n > most do
+        most = n
+    end
+    search.feed(bs, big[bs.next + 1..bs.next + n])
+end
+check.eq("large", bs.found, 1000000)
+check.eq("pieces", most, 65536)
