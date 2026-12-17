@@ -1,7 +1,7 @@
 name: CI
 
-# the extension loads in the latest released editor, its program checks against the
-# declarations that editor writes, and it colors its samples as their .paint files say
+# the extension loads in the latest released editor, its unit tests pass, its program checks
+# against the declarations that editor writes, and it colors its samples as their .paint files say
 
 on:
   pull_request:
@@ -42,6 +42,8 @@ jobs:
           fetch mevl mevl
       - name: loads
         run: mide ext check ext
+      - name: unit tests
+        run: mevl run --use ext ext/test/unit/all.mevl
       - name: checks against the editor's declarations
         run: |
           mide ext api "$RUNNER_TEMP/api"
