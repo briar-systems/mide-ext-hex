@@ -4,5 +4,6 @@ use test.unit.check
 use test.unit.tones
 use test.unit.rows
 use test.unit.values
+use test.unit.goto
 
 check.done()

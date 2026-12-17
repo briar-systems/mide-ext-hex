@@ -1,0 +1,63 @@
+# where a go to lands: a decimal or 0x offset, or one after + or - from the cursor
+
+use std.text
+
+var HEX: str = "0123456789abcdef"
+
+# no offset is this far, and every whole number below it is a num exactly
+var EXACT: num = 9007199254740992
+
+# where a go to lands, or why it cannot
+def place as {
+    at:  num = -1  # the offset, from 0, held to the file
+    why: str       # what is wrong with what was written, "" when nothing
+}
+
+# the offset written in what, for a file of size bytes with the cursor at here
+fun parse(what: str, here: num, size: num) place do
+    var t:    str = text.lower(text.trim(what))
+    var sign: num = 0
+    if text.starts(t, "+") do
+        sign = 1
+    end
+    or text.starts(t, "-") do
+        sign = -1
+    end
+    if sign != 0 do
+        t = text.trim(t[2..])
+    end
+    var base: num = 10
+    if text.starts(t, "0x") do
+        base = 16
+        t    = t[3..]
+    end
+    t = text.replace(t, "_", "")
+    if t.len == 0 do
+        ret place{ why: "no offset is written" }
+    end
+    var n: num = 0
+    for i in 1..t.len do
+        var d: num = text.find(HEX, t[i])
+        if d == nil or d > base do
+            ret place{ why: "{what} is not an offset" }
+        end
+        n = n * base + d - 1
+        if n >= EXACT do
+            ret place{ why: "{what} is too large" }
+        end
+    end
+    var at: num = n
+    if sign != 0 do
+        at = here + sign * n
+    end
+    if size == 0 do
+        ret place{ at: 0 }
+    end
+    if at < 0 do
+        at = 0
+    end
+    if at > size - 1 do
+        at = size - 1
+    end
+    ret place{ at: at }
+end
