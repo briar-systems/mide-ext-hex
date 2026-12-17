@@ -1,0 +1,190 @@
+> start
+> open data.bin
+show hex.bytes.1 focus
+read width 16
+read ascii true
+watch /work/data.bin
+keep hex.bytes.1 18
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+> 2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning*^ " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+  4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note* "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note* o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+  5 row 00000040 | de/changed* " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note* "  " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x12 | 18 id offset
+    row u8/muted | 18 | 18 id u8
+    row i8/muted | 18 | 18 id i8
+    row u16/muted | 4882 | 4627 id u16
+    row i16/muted | 4882 | 4627 id i16
+    row u32/muted | 353637138 | 303240213 id u32
+    row i32/muted | 353637138 | 303240213 id i32
+    row u64/muted | 1808220633999610642 | 1302406798037686297 id u64
+    row i64/muted | 1808220633999610642 | 1302406798037686297 id i64
+    row f32/muted | 2.9903406e-26 | 4.6409774e-28 id f32
+    row f64/muted | 8.650929484099079e-188 | 1.319490337366433e-221 id f64
+> scroll hex.bytes.1 1 10
+> move hex.bytes.1 5 8
+keep hex.bytes.1 71
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+  2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning* " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+  4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note* "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note* o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+> 5 row 00000040 | de/changed* " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note*^ "  " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x47 | 71 id offset
+    row u8/muted | 63 | 63 id u8
+    row i8/muted | 63 | 63 id i8
+    row u16/muted | 65343 | 16383 id u16
+    row i16/muted | -193 | 16383 id i16
+    row u32/muted | 4294967103 | 1073741823 id u32
+    row i32/muted | -193 | 1073741823 id i32
+    row f32/muted | nan | 1.9999999 id f32
+> move hex.bytes.1 4 20
+keep hex.bytes.1 51
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+  2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning* " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+> 4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note* "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note*^ o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+  5 row 00000040 | de/changed* " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note* "  " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x33 | 51 id offset
+    row u8/muted | 108 | 108 id u8
+    row i8/muted | 108 | 108 id i8
+    row u16/muted | 28524 | 27759 id u16
+    row i16/muted | 28524 | 27759 id i16
+    row u32/muted | 539783020 | 1819225120 id u32
+    row i32/muted | 539783020 | 1819225120 id i32
+    row u64/muted | 2411789098347687788 | 7813512396213155873 id u64
+    row i64/muted | 2411789098347687788 | 7813512396213155873 id i64
+    row f32/muted | 1.4605833e-19 | 1.1565666e27 id f32
+    row f64/muted | 1.907932015771199e-147 | 2.0988275195270427e214 id f64
+> run hex.goto
+ask "Go to offset (decimal, 0x hex, +/- from the cursor)"
+> answer 0x48
+keep hex.bytes.1 72
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+  2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning* " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+  4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note* "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note* o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+> 5 row 00000040 | de/changed* " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note* "  " ff/changed*^ " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x48 | 72 id offset
+    row u8/muted | 255 | 255 id u8
+    row i8/muted | -1 | -1 id i8
+    row u16/muted | 65535 | 65535 id u16
+    row i16/muted | -1 | -1 id i16
+    row u32/muted | 4294967295 | 4294967295 id u32
+    row i32/muted | -1 | -1 id i32
+    row f32/muted | nan | nan id f32
+> run hex.search
+ask "Search (hex bytes, ?? for any, or \"text\")"
+> answer "hex"
+say "found at 0x37, from the start"
+keep hex.bytes.1 55
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+  2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning* " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+> 4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note*^ "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note* o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+  5 row 00000040 | de/changed* " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note* "  " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x37 | 55 id offset
+    row u8/muted | 104 | 104 id u8
+    row i8/muted | 104 | 104 id i8
+    row u16/muted | 25960 | 26725 id u16
+    row i16/muted | 25960 | 26725 id i16
+    row u32/muted | 561538408 | 1751480353 id u32
+    row i32/muted | 561538408 | 1751480353 id i32
+    row u64/muted | 561538408 | 7522550835721535488 id u64
+    row i64/muted | 561538408 | 7522550835721535488 id i64
+    row f32/muted | 8.415988e-19 | 4.3345516e24 id f32
+    row f64/muted | 2.77436836e-315 | 7.836175550488266e194 id f64
+> run hex.next
+say "found at 0x37, from the start"
+> run hex.search
+ask "Search (hex bytes, ?? for any, or \"text\")" start "\"hex\""
+> answer de ad ?? ef
+say "found at 0x40"
+keep hex.bytes.1 64
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+  2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning* " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+  4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note* "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note* o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+> 5 row 00000040 | de/changed*^ " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note* "  " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x40 | 64 id offset
+    row u8/muted | 222 | 222 id u8
+    row i8/muted | -34 | -34 id i8
+    row u16/muted | 44510 | 57005 id u16
+    row i16/muted | -21026 | -8531 id i16
+    row u32/muted | 4022250974 | 3735928559 id u32
+    row i32/muted | -272716322 | -559038737 id i32
+    row u64/muted | 4575657225430674910 | 16045690981097439295 id u64
+    row i64/muted | 4575657225430674910 | -2401053092612112321 id i64
+    row f32/muted | -1.1802469e29 | -6.2598534e18 id f32
+    row f64/muted | 0.007812506977493191 | -1.1885953953567413e148 id f64
+> run hex.search
+ask "Search (hex bytes, ?? for any, or \"text\")" start "de ad ?? ef"
+> answer "nowhere"
+say "\"nowhere\" is not in data.bin"
+> pick hex.bytes.1 u32
+copy 4022250974
+say "copied u32 4022250974, little endian"
+view hex.bytes.1 data.bin main file data.bin count 5
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* " " 06/warning* " " 07/warning* "  " 08/warning* " " 09/added* " " 0a/added* " " 0b/added* " " 0c/added* " " 0d/added* " " 0e/warning* " " 0f/warning* | ./muted* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./added* ./added* ./added* ./added* ./added* ./warning* ./warning* id 0
+  2 row 00000010 | 10/warning* " " 11/warning* " " 12/warning* " " 13/warning* " " 14/warning* " " 15/warning* " " 16/warning* " " 17/warning* "  " 18/warning* " " 19/warning* " " 1a/warning* " " 1b/warning* " " 1c/warning* " " 1d/warning* " " 1e/warning* " " 1f/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  3 row 00000020 | 20/added* " " 21/note* " " 22/note* " " 23/note* " " 24/note* " " 25/note* " " 26/note* " " 27/note* "  " 28/note* " " 29/note* " " 2a/note* " " 2b/note* " " 2c/note* " " 2d/note* " " 2e/note* " " 2f/note* | " "/added* !/note* "\""/note* #/note* $/note* %/note* &/note* '/note* (/note* )/note* */note* +/note* ,/note* -/note* ./note* //note* id 32
+  4 row 00000030 | 48/note* " " 65/note* " " 6c/note* " " 6c/note* " " 6f/note* " " 2c/note* " " 20/added* " " 68/note* "  " 65/note* " " 78/note* " " 21/note* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* " " 00/muted* | H/note* e/note* l/note* l/note* o/note* ,/note* " "/added* h/note* e/note* x/note* !/note* ./muted* ./muted* ./muted* ./muted* ./muted* id 48
+> 5 row 00000040 | de/changed*^ " " ad/changed* " " be/changed* " " ef/changed* " " 00/muted* " " 00/muted* " " 80/changed* " " 3f/note* "  " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./muted* ./muted* ./changed* ?/note* ./changed* ./changed* ./changed* ./changed* ./changed* id 64
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+    row offset | 0x40 | 64 id offset
+    row u8/muted | 222 | 222 id u8
+    row i8/muted | -34 | -34 id i8
+    row u16/muted | 44510 | 57005 id u16
+    row i16/muted | -21026 | -8531 id i16
+  > row u32/muted | 4022250974 | 3735928559 id u32
+    row i32/muted | -272716322 | -559038737 id i32
+    row u64/muted | 4575657225430674910 | 16045690981097439295 id u64
+    row i64/muted | 4575657225430674910 | -2401053092612112321 id i64
+    row f32/muted | -1.1802469e29 | -6.2598534e18 id f32
+    row f64/muted | 0.007812506977493191 | -1.1885953953567413e148 id f64

@@ -1,0 +1,17 @@
+# a binary file opens in the hex view, rows filled for the screen, the detail following the cursor
+
+file data.bin 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f48656c6c6f2c20686578210000000000deadbeef0000803fffffffffff
+open data.bin
+scroll hex.bytes.1 1 10
+move hex.bytes.1 5 8
+move hex.bytes.1 4 20
+run hex.goto
+answer 0x48
+run hex.search
+answer "hex"
+run hex.next
+run hex.search
+answer de ad ?? ef
+run hex.search
+answer "nowhere"
+pick hex.bytes.1 u32

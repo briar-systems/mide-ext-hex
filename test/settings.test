@@ -1,0 +1,8 @@
+# a view follows the settings: its width and whether it shows ASCII, and keeps the cursor's byte
+
+file small.bin 00112233445566778899aabbccddeeff0102030405
+state hex.bytes.1 18
+open small.bin
+set width = "8"
+set ascii = false
+move hex.bytes.1 2 3

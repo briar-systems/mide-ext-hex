@@ -1,0 +1,8 @@
+# Hex: Open File opens a text file in the hex view, and a closed view's file opens again fresh
+
+file notes.txt
+| two lines
+| of text
+run hex.open
+answer notes.txt
+move hex.bytes.1 1 4

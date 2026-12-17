@@ -1,0 +1,82 @@
+> start
+> open small.bin
+show hex.bytes.1 focus
+read width 16
+read ascii true
+watch /work/small.bin
+keep hex.bytes.1 18
+view hex.bytes.1 small.bin main file small.bin count 2
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+  1 row 00000000 | 00/muted* " " 11/warning* " " 22/note* " " 33/note* " " 44/note* " " 55/note* " " 66/note* " " 77/note* "  " 88/changed* " " 99/changed* " " aa/changed* " " bb/changed* " " cc/changed* " " dd/changed* " " ee/changed* " " ff/changed* | ./muted* ./warning* "\""/note* 3/note* D/note* U/note* f/note* w/note* ./changed* ./changed* ./changed* ./changed* ./changed* ./changed* ./changed* ./changed* id 0
+> 2 row 00000010 | 01/warning* " " 02/warning* " " 03/warning*^ " " 04/warning* " " 05/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x12 | 18 id offset
+    row u8/muted | 3 | 3 id u8
+    row i8/muted | 3 | 3 id i8
+    row u16/muted | 1027 | 772 id u16
+    row i16/muted | 1027 | 772 id i16
+> set width = "8"
+read width 8
+read ascii true
+keep hex.bytes.1 18
+view hex.bytes.1 small.bin main file small.bin count 3
+  columns offset/8 "00 01 02 03 04 05 06 07"/23 ascii/8
+  1 row 00000000 | 00/muted* " " 11/warning* " " 22/note* " " 33/note* " " 44/note* " " 55/note* " " 66/note* " " 77/note* | ./muted* ./warning* "\""/note* 3/note* D/note* U/note* f/note* w/note* id 0
+  2 row 00000008 | 88/changed* " " 99/changed* " " aa/changed* " " bb/changed* " " cc/changed* " " dd/changed* " " ee/changed* " " ff/changed* | ./changed* ./changed* ./changed* ./changed* ./changed* ./changed* ./changed* ./changed* id 8
+> 3 row 00000010 | 01/warning* " " 02/warning* " " 03/warning*^ " " 04/warning* " " 05/warning* | ./warning* ./warning* ./warning* ./warning* ./warning* id 16
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x12 | 18 id offset
+    row u8/muted | 3 | 3 id u8
+    row i8/muted | 3 | 3 id i8
+    row u16/muted | 1027 | 772 id u16
+    row i16/muted | 1027 | 772 id i16
+> set ascii = false
+read width 8
+read ascii false
+keep hex.bytes.1 18
+view hex.bytes.1 small.bin main file small.bin count 3
+  columns offset/8 "00 01 02 03 04 05 06 07"/23
+  1 row 00000000 | 00/muted* " " 11/warning* " " 22/note* " " 33/note* " " 44/note* " " 55/note* " " 66/note* " " 77/note* id 0
+  2 row 00000008 | 88/changed* " " 99/changed* " " aa/changed* " " bb/changed* " " cc/changed* " " dd/changed* " " ee/changed* " " ff/changed* id 8
+> 3 row 00000010 | 01/warning* " " 02/warning* " " 03/warning*^ " " 04/warning* " " 05/warning* id 16
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x12 | 18 id offset
+    row u8/muted | 3 | 3 id u8
+    row i8/muted | 3 | 3 id i8
+    row u16/muted | 1027 | 772 id u16
+    row i16/muted | 1027 | 772 id i16
+> move hex.bytes.1 2 3
+keep hex.bytes.1 10
+view hex.bytes.1 small.bin main file small.bin count 3
+  columns offset/8 "00 01 02 03 04 05 06 07"/23
+  1 row 00000000 | 00/muted* " " 11/warning* " " 22/note* " " 33/note* " " 44/note* " " 55/note* " " 66/note* " " 77/note* id 0
+> 2 row 00000008 | 88/changed* " " 99/changed* " " aa/changed*^ " " bb/changed* " " cc/changed* " " dd/changed* " " ee/changed* " " ff/changed* id 8
+  3 row 00000010 | 01/warning* " " 02/warning* " " 03/warning* " " 04/warning* " " 05/warning* id 16
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0xa | 10 id offset
+    row u8/muted | 170 | 170 id u8
+    row i8/muted | -86 | -86 id i8
+    row u16/muted | 48042 | 43707 id u16
+    row i16/muted | -17494 | -21829 id i16
+    row u32/muted | 3721182122 | 2864434397 id u32
+    row i32/muted | -573785174 | -1430532899 id i32
+    row u64/muted | 144678064441047978 | 12302652060662169858 id u64
+    row i64/muted | 144678064441047978 | -6144092013047381758 id i64
+    row f32/muted | -1.8440715e18 | -3.3360025e-13 id f32
+    row f64/muted | 5.375520365622221e-299 | -7.757653392968109e-103 id f64

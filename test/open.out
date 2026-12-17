@@ -1,0 +1,52 @@
+> start
+> run hex.open
+ask "Open in hex"
+> answer notes.txt
+open notes.txt with hex.bytes focus
+show hex.bytes.1 focus
+read width 16
+read ascii true
+watch /work/notes.txt
+keep hex.bytes.1 0
+view hex.bytes.1 notes.txt main file notes.txt count 2
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+> 1 row 00000000 | 74/note*^ " " 77/note* " " 6f/note* " " 20/added* " " 6c/note* " " 69/note* " " 6e/note* " " 65/note* "  " 73/note* " " 0a/added* " " 6f/note* " " 66/note* " " 20/added* " " 74/note* " " 65/note* " " 78/note* | t/note* w/note* o/note* " "/added* l/note* i/note* n/note* e/note* s/note* ./added* o/note* f/note* " "/added* t/note* e/note* x/note* id 0
+  2 row 00000010 | 74/note* " " 0a/added* | t/note* ./added* id 16
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x0 | 0 id offset
+    row u8/muted | 116 | 116 id u8
+    row i8/muted | 116 | 116 id i8
+    row u16/muted | 30580 | 29815 id u16
+    row i16/muted | 30580 | 29815 id i16
+    row u32/muted | 544175988 | 1953984288 id u32
+    row i32/muted | 544175988 | 1953984288 id i32
+    row u64/muted | 7308895158390454132 | 8392298615676694117 id u64
+    row i64/muted | 7308895158390454132 | 8392298615676694117 id i64
+    row f32/muted | 2.0283611e-19 | 7.841499e31 id f32
+    row f64/muted | 3.943570719521348e180 | 1.0738025740334549e253 id f64
+> move hex.bytes.1 1 4
+keep hex.bytes.1 3
+view hex.bytes.1 notes.txt main file notes.txt count 2
+  columns offset/8 "00 01 02 03 04 05 06 07  08 09 0a 0b 0c 0d 0e 0f"/48 ascii/16
+> 1 row 00000000 | 74/note* " " 77/note* " " 6f/note* " " 20/added*^ " " 6c/note* " " 69/note* " " 6e/note* " " 65/note* "  " 73/note* " " 0a/added* " " 6f/note* " " 66/note* " " 20/added* " " 74/note* " " 65/note* " " 78/note* | t/note* w/note* o/note* " "/added* l/note* i/note* n/note* e/note* s/note* ./added* o/note* f/note* " "/added* t/note* e/note* x/note* id 0
+  2 row 00000010 | 74/note* " " 0a/added* | t/note* ./added* id 16
+  detail
+  button "Go to" command hex.goto
+  button Search command hex.search
+  button Next command hex.next off "nothing was looked for yet"
+    columns ""/6 "little endian"/24/right "big endian"/24/right
+  > row offset | 0x3 | 3 id offset
+    row u8/muted | 32 | 32 id u8
+    row i8/muted | 32 | 32 id i8
+    row u16/muted | 27680 | 8300 id u16
+    row i16/muted | 27680 | 8300 id i16
+    row u32/muted | 1852402720 | 543975790 id u32
+    row i32/muted | 1852402720 | 543975790 id i32
+    row u64/muted | 8001334567458401312 | 2336358229567801967 id u64
+    row i64/muted | 8001334567458401312 | 2336358229567801967 id i64
+    row f32/muted | 1.8060181e28 | 2.0024861e-19 id f32
+    row f64/muted | 7.832583140937442e226 | 1.6952415137273018e-152 id f64

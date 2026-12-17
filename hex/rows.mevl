@@ -121,3 +121,15 @@ end
 fun stop_offset(at: num, stop: num, n: num) num do
     ret at + stop_byte(stop, n) - 1
 end
+
+# the hex column's header: each byte's place in the row, set over it
+fun header(width: num) str do
+    var out: str = ""
+    for i in 1..width do
+        if i > 1 do
+            out = out + gap(i)
+        end
+        out = out + byte(i - 1)
+    end
+    ret out
+end
