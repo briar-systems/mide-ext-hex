@@ -1,0 +1,123 @@
+# a row of offset, hex and text, each byte a cursor stop: 1 to n on the hex, n + 1 to 2n on the text
+
+use hex.tone
+use std.math
+use std.text
+
+var DIGITS: str = "0123456789abcdef"
+
+# bytes a row may hold. a width is one of these
+var WIDTHS: []num = [8, 16, 32]
+
+# bytes between the wider gaps in the hex
+var GROUP: num = 8
+
+# a piece of a cell in one tone
+def part as {
+    text: str
+    tone: str
+    stop: bool  # the cursor can stand on it
+}
+
+def row as {
+    offset: str
+    hex:    []part
+    text:   []part
+}
+
+# the row width nearest a number, as a setting may hold any
+fun fit(n: num) num do
+    var best: num = WIDTHS[1]
+    for w in WIDTHS do
+        if n != nil and math.abs(w - n) < math.abs(best - n) do
+            best = w
+        end
+    end
+    ret best
+end
+
+# the number of rows a file of a size takes
+fun count(size: num, width: num) num do
+    ret (size + width - 1) // width
+end
+
+# the hex digits an offset is written in for a file of a size: 8, or more past 4 GiB
+fun places(size: num) num do
+    var d:   num = 1
+    var top: num = 16
+    for top < size do
+        d   = d + 1
+        top = top * 16
+    end
+    if d < 8 do
+        ret 8
+    end
+    ret d
+end
+
+# a whole number in hex, at least so many digits long
+fun hexnum(n: num, least: num = 1) str do
+    var out: str = ""
+    for n > 0 or out.len < least do
+        out = DIGITS[n % 16 + 1] + out
+        n   = n // 16
+    end
+    ret out
+end
+
+# a byte in two hex digits
+fun byte(b: num) str do
+    ret DIGITS[b // 16 + 1] + DIGITS[b % 16 + 1]
+end
+
+# what a byte shows as in the text: itself when it prints, else a dot
+fun char(b: num) str do
+    if b >= 0x20 and b < 0x7f do
+        ret text.char(b)
+    end
+    ret "."
+end
+
+# the row of at most width bytes at offset at, digits being places() of the file
+fun make(bytes: str, at: num, width: num, digits: num) row do
+    var r: row = row{ offset: hexnum(at, digits) }
+    for i in 1..bytes.len do
+        if i > width do
+            brk
+        end
+        var b: num = text.byte(bytes, i)
+        var t: str = tone.of(b)
+        if i > 1 do
+            r.hex.push(part{ text: gap(i) })
+        end
+        r.hex.push(part{ text: byte(b), tone: t, stop: true })
+        r.text.push(part{ text: char(b), tone: t, stop: true })
+    end
+    ret r
+end
+
+# the blank before the byte at position i of a row
+fun gap(i: num) str do
+    if (i - 1) % GROUP == 0 do
+        ret "  "
+    end
+    ret " "
+end
+
+# the width in cells of a row's hex
+fun hex_cells(width: num) num do
+    ret width * 3 - 1 + (width - 1) // GROUP
+end
+
+# the position in its row of the byte a stop stands on, counted from 1, for a row of n bytes
+fun stop_byte(stop: num, n: num) num do
+    if stop > n do
+        ret stop - n
+    end
+    ret stop
+end
+
+# the file offset of the byte a stop stands on, in the row that starts at offset at
+fun stop_offset(at: num, stop: num, n: num) num do
+    ret at + stop_byte(stop, n) - 1
+end
