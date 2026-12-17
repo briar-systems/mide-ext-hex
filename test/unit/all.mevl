@@ -1,0 +1,10 @@
+# every unit test: mevl run --use . test/unit/all.mevl, from the repository's root
+
+use test.unit.check
+use test.unit.tones
+use test.unit.rows
+use test.unit.values
+use test.unit.goto
+use test.unit.search
+
+check.done()

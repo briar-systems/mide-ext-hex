@@ -1,6 +1,6 @@
-id      = "template"
-name    = "Template"
+id      = "hex"
+name    = "Hex"
 version = "0.1.0"
-about   = "the lines that hold the words you choose, in a panel kept up to date on save"
-api     = "1.0"
-runs    = ["grep"]
+about   = "binary files in a view of offsets, hex bytes and text, read only as far as is shown"
+api     = "1.1"
+runs    = []

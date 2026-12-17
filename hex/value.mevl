@@ -1,0 +1,321 @@
+# the value at the cursor as each kind of number. whole numbers are written from their bytes, exact past 2^53
+
+use std.list
+use std.math
+use std.parse
+use std.text
+
+def kind as {
+    name: str
+    size: num
+    form: str  # "u" unsigned, "i" signed, "f" float
+}
+
+var KINDS: []kind = [
+    kind{ name: "u8", size: 1, form: "u" },
+    kind{ name: "i8", size: 1, form: "i" },
+    kind{ name: "u16", size: 2, form: "u" },
+    kind{ name: "i16", size: 2, form: "i" },
+    kind{ name: "u32", size: 4, form: "u" },
+    kind{ name: "i32", size: 4, form: "i" },
+    kind{ name: "u64", size: 8, form: "u" },
+    kind{ name: "i64", size: 8, form: "i" },
+    kind{ name: "f32", size: 4, form: "f" },
+    kind{ name: "f64", size: 8, form: "f" },
+]
+
+# the largest whole number a num holds exactly, along with every one below it
+var EXACT: num = 9007199254740992
+
+# limbs of a whole number in base 10^7, the least first
+var LIMB: num = 10000000
+
+# one line of the detail
+def line as {
+    name:   str
+    little: str
+    big:    str
+}
+
+# every kind read at the start of bytes, "" where too few bytes are left for it
+fun lines(bytes: str) []line do
+    var out: []line = []
+    for k in KINDS do
+        out.push(line{ name: k.name, little: show(bytes, k, false), big: show(bytes, k, true) })
+    end
+    ret out
+end
+
+# a kind by its name, or nil
+fun named(name: str) kind do
+    for k in KINDS do
+        if k.name == name do
+            ret k
+        end
+    end
+    ret nil
+end
+
+# the first size bytes, the most significant first, or nil when too few are left
+fun ordered(bytes: str, size: num, big: bool) []num do
+    if bytes.len < size do
+        ret nil
+    end
+    var out: []num = []
+    for i in 1..size do
+        if big do
+            out.push(text.byte(bytes, i))
+        end
+        or do
+            out.push(text.byte(bytes, size + 1 - i))
+        end
+    end
+    ret out
+end
+
+# the value as text, exactly, or "" when too few bytes are left
+fun show(bytes: str, k: kind, big: bool) str do
+    var b: []num = ordered(bytes, k.size, big)
+    if b == nil do
+        ret ""
+    end
+    if k.form == "f" do
+        ret float_text(b)
+    end
+    if k.form == "i" and b[1] >= 0x80 do
+        ret "-" + decimal(negate(b))
+    end
+    ret decimal(b)
+end
+
+# the value as a num, or nil when too few bytes are left. past 2^53 it may be rounded, see exact()
+fun number(bytes: str, k: kind, big: bool) num do
+    var b: []num = ordered(bytes, k.size, big)
+    if b == nil do
+        ret nil
+    end
+    if k.form == "f" do
+        ret float(b)
+    end
+    if k.form == "i" and b[1] >= 0x80 do
+        ret -whole(negate(b))
+    end
+    ret whole(b)
+end
+
+# whether number() gives the value itself and not the nearest num to it
+fun exact(bytes: str, k: kind, big: bool) bool do
+    var n: num = number(bytes, k, big)
+    if n == nil or k.form == "f" or math.abs(n) < EXACT do
+        ret true
+    end
+    # a whole num this large is a whole number of bytes, written out to compare
+    var b: []num = []
+    var m: num   = math.abs(n)
+    for m > 0 do
+        list.insert(b, 1, m % 256)
+        m = m // 256
+    end
+    var t: str = decimal(b)
+    if n < 0 do
+        t = "-" + t
+    end
+    ret t == show(bytes, k, big)
+end
+
+# a whole number from bytes, the most significant first, rounded past 2^53
+fun whole(b: []num) num do
+    var n: num = 0
+    for x in b do
+        n = n * 256 + x
+    end
+    ret n
+end
+
+# the magnitude of a negative two's complement number, as bytes
+fun negate(b: []num) []num do
+    var out: []num = []
+    for x in b do
+        out.push(255 - x)
+    end
+    var i: num = out.len
+    for i >= 1 do
+        if out[i] < 255 do
+            out[i] = out[i] + 1
+            brk
+        end
+        out[i] = 0
+        i      = i - 1
+    end
+    ret out
+end
+
+# a whole number of any size in decimal, from bytes, the most significant first
+fun decimal(b: []num) str do
+    var limbs: []num = [0]
+    for x in b do
+        var carry: num = x
+        for i in 1..limbs.len do
+            var v: num = limbs[i] * 256 + carry
+            limbs[i] = v % LIMB
+            carry    = v // LIMB
+        end
+        if carry > 0 do
+            limbs.push(carry)
+        end
+    end
+    var out: str = "{limbs[limbs.len]}"
+    var i:   num = limbs.len - 1
+    for i >= 1 do
+        var part: str = "{limbs[i]}"
+        out = out + text.repeat("0", 7 - part.len) + part
+        i   = i - 1
+    end
+    ret out
+end
+
+# x times 2^k, exact while the result is a num, as doubling and halving are
+fun scale(x: num, k: num) num do
+    for k > 0 do
+        x = x * 2
+        k = k - 1
+    end
+    for k < 0 do
+        x = x / 2
+        k = k + 1
+    end
+    ret x
+end
+
+# the parts of an IEEE 754 float from its bytes, the most significant first
+def bits as {
+    negative: bool
+    exponent: num
+    mantissa: num
+    wide:     bool  # an f64, not an f32
+}
+
+fun take(b: []num) bits do
+    var f: bits = bits{ negative: b[1] >= 0x80, wide: b.len == 8 }
+    if f.wide do
+        f.exponent = (b[1] % 128) * 16 + b[2] // 16
+        f.mantissa = b[2] % 16
+        for i in 3..8 do
+            f.mantissa = f.mantissa * 256 + b[i]
+        end
+    end
+    or do
+        f.exponent = (b[1] % 128) * 2 + b[2] // 128
+        f.mantissa = ((b[2] % 128) * 256 + b[3]) * 256 + b[4]
+    end
+    ret f
+end
+
+# a float from its bytes, the most significant first. every f32 and f64 is a num exactly
+fun float(b: []num) num do
+    var f:      bits = take(b)
+    var top:    num  = 255
+    var shift:  num  = 150
+    var hidden: num  = 8388608
+    if f.wide do
+        top    = 2047
+        shift  = 1075
+        hidden = 4503599627370496
+    end
+    var v: num = 0
+    if f.exponent == top and f.mantissa != 0 do
+        ret 0 / 0
+    end
+    or f.exponent == top do
+        v = math.INF
+    end
+    or f.exponent == 0 do
+        v = scale(f.mantissa, 1 - shift)
+    end
+    or do
+        v = scale(f.mantissa + hidden, f.exponent - shift)
+    end
+    if f.negative do
+        ret v * -1
+    end
+    ret v
+end
+
+# a float from its bytes as text, "-0" for a negative zero, an f32 in its fewest digits
+fun float_text(b: []num) str do
+    var f: bits = take(b)
+    var v: num  = float(b)
+    if v == 0 and f.negative do
+        ret "-0"
+    end
+    if f.wide do
+        ret "{v}"
+    end
+    ret single_text(v)
+end
+
+# the f32 nearest a num, ties to even, as a num
+fun single(x: num) num do
+    if x != x or x == 0 or math.abs(x) == math.INF do
+        ret x
+    end
+    var a: num = math.abs(x)
+    var e: num = math.floor(math.log(a) / math.log(2))
+    for math.pow(2, e) > a do
+        e = e - 1
+    end
+    for math.pow(2, e + 1) <= a do
+        e = e + 1
+    end
+    if e < -126 do
+        e = -126
+    end
+    var ulp: num = math.pow(2, e - 23)
+    var q:   num = a / ulp
+    var r:   num = math.floor(q)
+    var d:   num = q - r
+    if d > 0.5 or (d == 0.5 and r % 2 == 1) do
+        r = r + 1
+    end
+    var out: num = r * ulp
+    if out >= math.pow(2, 128) do
+        out = math.INF
+    end
+    if x < 0 do
+        ret -out
+    end
+    ret out
+end
+
+# x times 10^k, near enough to find the digits a value starts with
+fun tens(x: num, k: num) num do
+    for k > 22 do
+        x = x * 1e22
+        k = k - 22
+    end
+    for k < -22 do
+        x = x / 1e22
+        k = k + 22
+    end
+    if k < 0 do
+        ret x / math.pow(10, -k)
+    end
+    ret x * math.pow(10, k)
+end
+
+# an f32 held in a num, in the fewest significant digits that read back as it
+fun single_text(v: num) str do
+    if v != v or v == 0 or math.abs(v) == math.INF do
+        ret "{v}"
+    end
+    var e: num = math.floor(math.log(math.abs(v)) / math.log(10))
+    for p in 1..9 do
+        var k: num = p - 1 - e
+        # the digits are read back as a literal is, rounded once
+        var c: num = parse.num("{math.round(tens(v, k))}e{-k}")
+        if c != nil and single(c) == v do
+            ret "{c}"
+        end
+    end
+    ret "{v}"
+end

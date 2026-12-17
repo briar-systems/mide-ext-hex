@@ -1,0 +1,25 @@
+# a small test runner: each check compares what a value shows as with what it should
+
+use std.console
+
+var ran:    num = 0
+var failed: num = 0
+
+fun eq(name: str, got: any, want: any) do
+    ran = ran + 1
+    if "{got}" != "{want}" do
+        failed = failed + 1
+        console.error("FAIL {name}\n  got  {got}\n  want {want}")
+    end
+end
+
+fun yes(name: str, got: bool) do
+    eq(name, got, true)
+end
+
+fun done() do
+    console.print("{ran - failed} of {ran} checks pass")
+    if failed > 0 do
+        fail "{failed} checks failed"
+    end
+end

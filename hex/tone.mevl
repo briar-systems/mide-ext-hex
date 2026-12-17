@@ -1,0 +1,32 @@
+# what kind of byte a byte is, and how each kind is colored
+
+# the tone each class of byte is drawn in
+var TONES: rec = {
+    zero: "muted",
+    printable: "note",
+    whitespace: "added",
+    control: "warning",
+    high: "changed",
+}
+
+# the class of a byte: "zero", "printable", "whitespace", "control" or "high"
+fun class(b: num) str do
+    if b == 0 do
+        ret "zero"
+    end
+    or b == 0x20 or (b >= 0x09 and b <= 0x0d) do
+        ret "whitespace"
+    end
+    or b > 0x20 and b < 0x7f do
+        ret "printable"
+    end
+    or b < 0x80 do
+        ret "control"
+    end
+    ret "high"
+end
+
+# the tone a byte is drawn in
+fun of(b: num) str do
+    ret TONES[class(b)]
+end

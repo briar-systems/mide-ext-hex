@@ -1,0 +1,17 @@
+use hex.tone
+use test.unit.check
+
+check.eq("zero", tone.class(0), "zero")
+check.eq("tab", tone.class(9), "whitespace")
+check.eq("newline", tone.class(10), "whitespace")
+check.eq("cr", tone.class(13), "whitespace")
+check.eq("space", tone.class(32), "whitespace")
+check.eq("bang", tone.class(33), "printable")
+check.eq("tilde", tone.class(126), "printable")
+check.eq("del", tone.class(127), "control")
+check.eq("soh", tone.class(1), "control")
+check.eq("esc", tone.class(27), "control")
+check.eq("0x80", tone.class(128), "high")
+check.eq("0xff", tone.class(255), "high")
+check.eq("tone of zero", tone.of(0), "muted")
+check.eq("tone of a", tone.of(97), "note")

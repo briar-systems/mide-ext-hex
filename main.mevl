@@ -1,80 +1,376 @@
-# a panel of the lines in the folder that hold any of the words the `words` setting
-# lists, under a heading for each file, looked for again whenever a file is saved
+# binary files as hex. the parts apart from the editor are in hex/, tested with mevl alone
 
+use hex.goto
+use hex.rows
+use hex.search
+use hex.value
 use mide.command
 use mide.editor
 use mide.event
-use mide.process
+use mide.file
 use mide.setting
 use mide.view
 use std.parse
 use std.text
+use std.time
 
-var PANEL: str = "template.lines"
+var OPENER: str = "hex.bytes"
 
-setting.add(setting.spec{key: "words", kind: "list", list: ["TODO", "FIXME"], about: "the words a line is listed for"})
+# the detail's columns: a kind, and its value read little and big endian
+var DETAIL: []view.column = [
+    view.column{ name: "", width: 6 },
+    view.column{ name: "little endian", width: 24, align: "right" },
+    view.column{ name: "big endian", width: 24, align: "right" },
+]
 
-# grep writes file:line:text, ending 1 when it found nothing and 2 when it failed
-fun found(code: num, out: str, errs: str) do
-    if code > 1 do
-        editor.warn(text.trim(errs))
+# bytes read for a search at a time, and how long a search runs before the editor's frame
+var CHUNK: num = 1048576
+var SLICE: num = 0.1
+
+# a file open in a view
+def shown as {
+    name:   str
+    path:   str
+    size:   num
+    width:  num
+    ascii:  bool
+    cursor: num                 # the offset of the byte the cursor is on
+    found:  search.state = nil  # the search under way or last done
+    looked: str                 # what was last looked for
+}
+
+# every file open, by its view's name
+var views: rec = {}
+
+setting.add(setting.spec{
+    key: "width",
+    kind: "choice",
+    text: "16",
+    choices: [
+        setting.choice{ name: "8", about: "8 bytes in a row" },
+        setting.choice{ name: "16", about: "16 bytes in a row" },
+        setting.choice{ name: "32", about: "32 bytes in a row" },
+    ],
+    about: "bytes in a row",
+})
+setting.add(setting.spec{ key: "ascii", kind: "flag", flag: true, about: "show the bytes as ASCII beside the hex" })
+
+fun width() num do
+    var w: any = setting.get("width")
+    if w is str do
+        ret rows.fit(parse.num(w))
+    end
+    ret 16
+end
+
+fun ascii() bool do
+    var a: any = setting.get("ascii")
+    ret a == nil or a == true
+end
+
+fun leaf(path: str) str do
+    var names: []str = text.split(path, "/")
+    ret names[names.len]
+end
+
+fun columns(v: shown) []view.column do
+    var cs: []view.column = [
+        view.column{ name: "offset", width: rows.places(v.size) },
+        view.column{ name: rows.header(v.width), width: rows.hex_cells(v.width) },
+    ]
+    if v.ascii do
+        cs.push(view.column{ name: "ascii", width: v.width })
+    end
+    ret cs
+end
+
+# the rows from an index, counted from 1, as many as n
+fun fill(v: shown, from: num, n: num) []view.row do
+    var out:   []view.row = []
+    var at:    num        = (from - 1) * v.width
+    var bytes: str        = file.read(v.path, at, n * v.width)
+    if bytes == nil do
+        ret out
+    end
+    var places: num = rows.places(v.size)
+    var i:      num = 1
+    for i <= bytes.len do
+        var r:     rows.row = rows.make(bytes[i..i + v.width - 1], at, v.width, places)
+        var cells: []any    = [r.offset, parts(r.hex)]
+        if v.ascii do
+            cells.push(parts(r.text))
+        end
+        out.push(view.row{ id: "{at}", cells: cells })
+        at = at + v.width
+        i  = i + v.width
+    end
+    ret out
+end
+
+fun parts(ps: []rows.part) []view.part do
+    var out: []view.part = []
+    for p in ps do
+        out.push(view.part{ text: p.text, tone: p.tone, stop: p.stop })
+    end
+    ret out
+end
+
+# the row a byte is in, counted from 1
+fun row_of(v: shown, at: num) num do
+    ret at // v.width + 1
+end
+
+# the stop of a byte in its row, on the hex
+fun stop_of(v: shown, at: num) num do
+    ret at % v.width + 1
+end
+
+fun moved(v: shown, id: str, stop: num) do
+    var at: num = parse.num(id)
+    if at == nil do
         ret
     end
-    var rows: []view.row = []
-    var file: str = ""
-    var count: num = 0
-    for l in text.split(out, "\n") do
-        var parts: []str = text.split(l, ":")
-        if parts.len < 3 do
-            cnt
-        end
-        if parts[1] != file do
-            file = parts[1]
-            rows.push(view.row{id: file + ":1", text: file, head: true})
-        end
-        # a row's id is the file and line choosing it opens
-        var place: str = file + ":" + parts[2]
-        rows.push(view.row{id: place, text: text.trim(l[place.len + 2..l.len]), detail: parts[2], depth: 1})
-        count = count + 1
+    var n: num = v.size - at
+    if n > v.width do
+        n = v.width
     end
-    view.rows(PANEL, rows)
-    view.title(PANEL, "Lines {count}")
+    var to: num = rows.stop_offset(at, stop, n)
+    v.cursor = to
+    view.state(v.name, "{to}")
+    describe(v)
+end
+
+# the detail: where the cursor is and the bytes there as each kind of number
+fun describe(v: shown) do
+    var list: []view.row = []
+    if v.size > 0 do
+        list.push(view.row{ id: "offset", cells: ["offset", "0x{rows.hexnum(v.cursor)}", "{v.cursor}"] })
+        var bytes: str = file.read(v.path, v.cursor, 8)
+        if bytes == nil do
+            bytes = ""
+        end
+        for l in value.lines(bytes) do
+            if l.little != "" do
+                list.push(view.row{ id: l.name, cells: [[view.part{ text: l.name, tone: "muted" }], l.little, l.big] })
+            end
+        end
+    end
+    var next: str = ""
+    if v.looked == "" do
+        next = "nothing was looked for yet"
+    end
+    view.detail(v.name, list, [
+        view.button{ label: "Go to", command: "hex.goto" },
+        view.button{ label: "Search", command: "hex.search" },
+        view.button{ label: "Next", command: "hex.next", off: next },
+    ], DETAIL)
+end
+
+# a detail row chosen puts its value on the clipboard
+fun copy(v: shown, id: str) do
+    var bytes: str = file.read(v.path, v.cursor, 8)
+    if bytes == nil do
+        ret
+    end
+    if id == "offset" do
+        editor.copy("0x{rows.hexnum(v.cursor)}")
+        editor.say("copied the offset")
+        ret
+    end
+    var k: value.kind = value.named(id)
+    if k == nil do
+        ret
+    end
+    var t: str = value.show(bytes, k, false)
+    editor.copy(t)
+    editor.say("copied {id} {t}, little endian")
+end
+
+# put the cursor on a byte
+fun land(v: shown, at: num) do
+    v.cursor = at
+    view.select_at(v.name, row_of(v, at), stop_of(v, at))
+    describe(v)
+end
+
+fun setup(v: shown) do
+    view.add(view.spec{
+        name: v.name,
+        title: leaf(v.path),
+        side: "main",
+        empty: "the file is empty",
+        columns: columns(v),
+        count: rows.count(v.size, v.width),
+        fill: fun(from: num, n: num) []view.row do
+            ret fill(v, from, n)
+        end,
+        moved: fun(id: str, stop: num) do
+            moved(v, id, stop)
+        end,
+        cursor: "part",
+        detail_pick: fun(id: str) do
+            copy(v, id)
+        end,
+        restore: fun(kept: str) do
+            var at: num = parse.num(kept)
+            if at != nil and at >= 0 and at < v.size do
+                land(v, at)
+            end
+        end,
+    })
+end
+
+# a file the opener took, in the view the editor made for it
+fun open(path: str, name: str, asked: bool) do
+    var size: num = file.size(path)
+    if size == nil do
+        fail "{path} cannot be read"
+    end
+    var v: shown = shown{ name: name, path: path, size: size, width: width(), ascii: ascii() }
+    views[name] = v
+    setup(v)
+    describe(v)
+    event.watch(path, fun(p: str) do
+        again(v)
+    end)
+end
+
+# the file changed on disk: its size, and the rows on screen read again
+fun again(v: shown) do
+    if views[v.name] == nil do
+        ret
+    end
+    var size: num = file.size(v.path)
+    if size == nil do
+        size = 0
+    end
+    v.size = size
+    if v.cursor >= size do
+        v.cursor = 0
+    end
+    view.count(v.name, rows.count(size, v.width))
+    view.changed(v.name)
+    describe(v)
+end
+
+# the settings changed: every view in its new width and columns
+fun retune(nothing: str) do
+    for name, x in views do
+        var v: shown = x
+        var w: num   = width()
+        var a: bool  = ascii()
+        if w != v.width or a != v.ascii do
+            v.width = w
+            v.ascii = a
+            view.columns(v.name, columns(v))
+            view.count(v.name, rows.count(v.size, v.width))
+            view.select_at(v.name, row_of(v, v.cursor), stop_of(v, v.cursor))
+        end
+    end
+end
+
+# the file of the view a command ran in, or nil
+fun active() shown do
+    var v: any = views[view.focused()]
+    if v == nil do
+        editor.warn("no hex view is open")
+    end
+    ret v
+end
+
+fun go() do
+    var v: shown = active()
+    if v == nil do
+        ret
+    end
+    editor.ask("Go to offset (decimal, 0x hex, +/- from the cursor)", "", fun(what: str) do
+        var p: goto.place = goto.parse(what, v.cursor, v.size)
+        if p.why != "" do
+            editor.warn(p.why)
+            ret
+        end
+        land(v, p.at)
+    end)
 end
 
 fun look() do
-    var words: []str = setting.get("words")
-    if words.len == 0 do
-        view.rows(PANEL, [])
+    var v: shown = active()
+    if v == nil do
         ret
     end
-    var line: []str = ["grep", "-rnIF", "--exclude-dir=.git"]
-    for w in words do
-        line.push("-e")
-        line.push(w)
+    editor.ask("Search (hex bytes, ?? for any, or \"text\")", v.looked, fun(what: str) do
+        var q: search.query = search.parse(what)
+        if q.why != "" do
+            editor.warn(q.why)
+            ret
+        end
+        v.looked = what
+        begin(v, q.pattern, v.cursor)
+    end)
+end
+
+fun again_look() do
+    var v: shown = active()
+    if v == nil do
+        ret
     end
-    line.push(".")
-    process.run(process.spec{run: line, done: found})
-end
-
-fun go(id: str) do
-    var parts: []str = text.split(id, ":")
-    editor.open(parts[1], parse.num(parts[2]))
-end
-
-fun show() do
-    view.show(PANEL)
-    look()
-end
-
-# a save or a change of settings only matters while the panel is there to see it
-fun again(path: str) do
-    if view.shown(PANEL) do
+    if v.looked == "" do
         look()
+        ret
     end
+    begin(v, search.parse(v.looked).pattern, v.cursor + 1)
 end
 
-view.add(view.spec{name: PANEL, title: "Lines", empty: "no line holds the words", pick: go})
-command.add(command.spec{name: "template.show", title: "Template: Show", keys: "ctrl+alt+t", run: show})
-command.add(command.spec{name: "template.look", title: "Template: Look Again", keys: "r", at: PANEL, hint: "look again", run: look})
-event.on("save", again)
-event.on("settings", again)
+fun begin(v: shown, p: search.pattern, from: num) do
+    v.found = search.start(p, from, v.size)
+    editor.status("searching")
+    step(v, v.found)
+end
+
+# a slice of a search, as much as fits in its time, the rest after the editor's frame
+fun step(v: shown, s: search.state) do
+    if v.found != s or views[v.name] == nil do
+        ret
+    end
+    var start: num = time.clock()
+    for not s.done and time.clock() - start < SLICE do
+        search.feed(s, file.read(v.path, s.next, search.want(s, CHUNK)))
+    end
+    if not s.done do
+        event.after(0, fun() do
+            step(v, s)
+        end)
+        ret
+    end
+    editor.status("")
+    if s.found < 0 do
+        editor.say("{v.looked} is not in {leaf(v.path)}")
+        ret
+    end
+    if s.wrapped and s.found < s.from do
+        editor.say("found at 0x{rows.hexnum(s.found)}, from the start")
+    end
+    or do
+        editor.say("found at 0x{rows.hexnum(s.found)}")
+    end
+    land(v, s.found)
+end
+
+# any file in a hex view, the one being worked on to start with
+fun pick() do
+    editor.ask("Open in hex", editor.file(), fun(path: str) do
+        if path != "" do
+            editor.open(path, 0, 0, OPENER)
+        end
+    end)
+end
+
+editor.opener(editor.file_opener{ name: OPENER, binary: true, open: open })
+command.add(command.spec{ name: "hex.open", title: "Hex: Open File", run: pick })
+command.add(command.spec{ name: "hex.goto", title: "Hex: Go to Offset", keys: "g", at: OPENER, hint: "go to", run: go })
+command.add(command.spec{ name: "hex.search", title: "Hex: Search", keys: "/", at: OPENER, hint: "search", run: look })
+command.add(command.spec{ name: "hex.next", title: "Hex: Search Again", keys: "n", at: OPENER, hint: "next", run: again_look })
+event.on("closed", fun(name: str) do
+    views[name] = nil
+end)
+event.on("settings", retune)

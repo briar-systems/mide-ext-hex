@@ -1,0 +1,208 @@
+# a search of a file read a chunk at a time, carrying where a match may begin across chunks
+
+use std.text
+
+var HEX: str = "0123456789abcdef"
+
+# bytes to look for
+def pattern as {
+    bytes:  str     # the bytes, any byte standing where one is wild
+    wild:   []bool  # whether the byte at each position matches any byte
+    anchor: str     # the longest streak of bytes that are not wild, found first
+    lead:   num     # where the anchor starts in the bytes, from 1
+}
+
+# what a person asked to look for
+def query as {
+    pattern: pattern = nil
+    kind:    str  # "hex" or "text"
+    why:     str  # what is wrong with it, "" when nothing
+}
+
+# a search under way
+def state as {
+    pattern: pattern = nil
+    from:    num           # where it began
+    size:    num           # the size of the file
+    next:    num           # the offset read next
+    stop:    num           # where the reading of this pass ends
+    carry:   str           # the end of what was read, where a match could still begin
+    base:    num           # the offset of the first byte of carry
+    wrapped: bool          # it is on its second pass, from the start of the file
+    done:    bool          # nothing is left to read
+    found:   num     = -1  # the offset of the match, -1 while there is none
+}
+
+# a pattern from its bytes and which of them are wild
+fun make(bytes: str, wild: []bool) pattern do
+    var p:      pattern = pattern{ bytes: bytes, wild: wild, lead: 1 }
+    var streak: num     = 0
+    for i in 1..bytes.len do
+        if wild[i] do
+            streak = 0
+            cnt
+        end
+        streak = streak + 1
+        if streak > p.anchor.len do
+            p.lead   = i - streak + 1
+            p.anchor = bytes[p.lead..i]
+        end
+    end
+    ret p
+end
+
+# a pattern of the bytes of a text, none of them wild
+fun plain(t: str) pattern do
+    var wild: []bool = []
+    for i in 1..t.len do
+        wild.push(false)
+    end
+    ret make(t, wild)
+end
+
+# a pattern of hex bytes, as "de ad ?? ef", or nil when it is not that
+fun hex(t: str) pattern do
+    var s: str = text.lower(text.replace(text.replace(t, " ", ""), "\t", ""))
+    if s.len == 0 or s.len % 2 == 1 do
+        ret nil
+    end
+    var bytes: str    = ""
+    var wild:  []bool = []
+    var i:     num    = 1
+    for i < s.len do
+        var pair: str = s[i..i + 1]
+        i = i + 2
+        if pair == "??" do
+            bytes = bytes + "\0"
+            wild.push(true)
+            cnt
+        end
+        var hi: num = text.find(HEX, pair[1])
+        var lo: num = text.find(HEX, pair[2])
+        if hi == nil or lo == nil do
+            ret nil
+        end
+        bytes = bytes + text.char((hi - 1) * 16 + lo - 1)
+        wild.push(false)
+    end
+    ret make(bytes, wild)
+end
+
+# what was typed: "quoted" is text, hex bytes with ?? wild are bytes, anything else text
+fun parse(t: str) query do
+    if t.len == 0 do
+        ret query{ why: "nothing to look for" }
+    end
+    if t.len >= 2 and text.starts(t, "\"") and text.ends(t, "\"") do
+        if t.len == 2 do
+            ret query{ why: "nothing to look for" }
+        end
+        ret query{ pattern: plain(t[2..t.len - 1]), kind: "text" }
+    end
+    var p: pattern = hex(t)
+    if p != nil do
+        ret query{ pattern: p, kind: "hex" }
+    end
+    ret query{ pattern: plain(t), kind: "text" }
+end
+
+# where in buf, from 1, the pattern first matches in whole, or nil
+fun first(p: pattern, buf: str) num do
+    var n: num = p.bytes.len
+    if p.anchor.len == 0 do
+        if buf.len >= n do
+            ret 1
+        end
+        ret nil
+    end
+    var from: num = p.lead
+    for do
+        var hit: num = text.find(buf, p.anchor, from)
+        if hit == nil do
+            ret nil
+        end
+        var begin: num = hit - p.lead + 1
+        if begin + n - 1 > buf.len do
+            ret nil
+        end
+        if fits(p, buf, begin) do
+            ret begin
+        end
+        from = hit + 1
+    end
+end
+
+# whether the pattern matches buf at a position
+fun fits(p: pattern, buf: str, at: num) bool do
+    for i in 1..p.bytes.len do
+        if not p.wild[i] and buf[at + i - 1] != p.bytes[i] do
+            ret false
+        end
+    end
+    ret true
+end
+
+# a search from an offset to the end of the file, then from the start back to it
+fun start(p: pattern, from: num, size: num) state do
+    if from < 0 or from >= size do
+        from = 0
+    end
+    var s: state = state{ pattern: p, from: from, size: size, next: from, stop: size, base: from }
+    s.wrapped = from == 0
+    s.done    = size == 0
+    ret s
+end
+
+# how many bytes to read next, at s.next, at most chunk
+fun want(s: state, chunk: num) num do
+    var n: num = s.stop - s.next
+    if n > chunk do
+        ret chunk
+    end
+    ret n
+end
+
+# the bytes read at s.next, short at the end and nil when unreadable. gives the match or -1
+fun feed(s: state, bytes: str) num do
+    if s.done do
+        ret s.found
+    end
+    if bytes == nil do
+        s.done = true
+        ret -1
+    end
+    var buf: str = s.carry + bytes
+    s.next = s.next + bytes.len
+    var at: num = first(s.pattern, buf)
+    if at != nil do
+        s.found = s.base + at - 1
+        s.done  = true
+        ret s.found
+    end
+    var keep: num = s.pattern.bytes.len - 1
+    if keep > buf.len do
+        keep = buf.len
+    end
+    s.carry = buf[buf.len - keep + 1..]
+    s.base  = s.next - keep
+    if s.next >= s.stop or bytes.len == 0 do
+        turn(s)
+    end
+    ret -1
+end
+
+# the second pass reads from 0 as far as a match beginning before s.from could reach
+fun turn(s: state) do
+    if s.wrapped do
+        s.done = true
+        ret
+    end
+    s.wrapped = true
+    s.next    = 0
+    s.base    = 0
+    s.carry   = ""
+    s.stop    = s.from + s.pattern.bytes.len - 1
+    if s.stop > s.size do
+        s.stop = s.size
+    end
+end

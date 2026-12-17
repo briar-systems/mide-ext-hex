@@ -1,0 +1,11 @@
+# a str of bytes from numbers
+
+use std.text
+
+fun of(xs: []num) str do
+    var out: str = ""
+    for x in xs do
+        out = out + text.char(x)
+    end
+    ret out
+end

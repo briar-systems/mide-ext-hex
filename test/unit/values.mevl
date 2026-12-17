@@ -1,0 +1,82 @@
+use hex.value
+use std.math
+use test.unit.bytes
+use test.unit.check
+
+fun show(bs: []num, kind: str, big: bool) str do
+    ret value.show(bytes.of(bs), value.named(kind), big)
+end
+
+fun number(bs: []num, kind: str, big: bool) num do
+    ret value.number(bytes.of(bs), value.named(kind), big)
+end
+
+check.eq("u8", show([0xff], "u8", false), "255")
+check.eq("i8", show([0xff], "i8", false), "-1")
+check.eq("i8 least", show([0x80], "i8", false), "-128")
+check.eq("i8 most", show([0x7f], "i8", false), "127")
+check.eq("u16 le", show([0x34, 0x12], "u16", false), "4660")
+check.eq("u16 be", show([0x34, 0x12], "u16", true), "13330")
+check.eq("i16", show([0x00, 0x80], "i16", false), "-32768")
+check.eq("u32", show([0xff, 0xff, 0xff, 0xff], "u32", false), "4294967295")
+check.eq("i32", show([0xfe, 0xff, 0xff, 0xff], "i32", false), "-2")
+check.eq("i32 least", show([0x00, 0x00, 0x00, 0x80], "i32", false), "-2147483648")
+
+var max: []num = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]
+check.eq("u64 max", show(max, "u64", false), "18446744073709551615")
+check.eq("i64 -1", show(max, "i64", false), "-1")
+check.eq("i64 least", show([0, 0, 0, 0, 0, 0, 0, 0x80], "i64", false), "-9223372036854775808")
+check.eq("i64 most", show([0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x7f], "i64", false), "9223372036854775807")
+check.eq("u64 2^53 + 1", show([1, 0, 0, 0, 0, 0, 0x20, 0], "u64", false), "9007199254740993")
+check.eq("u64 2^53 + 1 as num rounds", number([1, 0, 0, 0, 0, 0, 0x20, 0], "u64", false), 9007199254740992)
+check.eq("u64 zeros in limbs", show([0x00, 0x23, 0x86, 0xf2, 0x6f, 0xc1, 0x00, 0x00], "u64", true), "10000000000000000")
+check.yes("u64 2^60 exact", value.exact(bytes.of([0, 0, 0, 0, 0, 0, 0, 0x10]), value.named("u64"), false))
+check.yes("i64 -2^53 exact", value.exact(bytes.of([0, 0, 0, 0, 0, 0, 0xe0, 0xff]), value.named("i64"), false))
+check.yes("u64 2^53 exact", value.exact(bytes.of([0, 0, 0, 0, 0, 0, 0x20, 0]), value.named("u64"), false))
+check.eq("u64 2^53 + 1 not exact", value.exact(bytes.of([1, 0, 0, 0, 0, 0, 0x20, 0]), value.named("u64"), false), false)
+check.eq("i64 number", number(max, "i64", false), -1)
+check.eq("u64 be", show([0, 0, 0, 0, 0, 0, 1, 0], "u64", true), "256")
+
+check.eq("too few", show([1, 2, 3], "u32", false), "")
+check.eq("too few num", number([1, 2, 3], "u32", false), nil)
+
+check.eq("f32 one", show([0x00, 0x00, 0x80, 0x3f], "f32", false), "1")
+check.eq("f32 one be", show([0x3f, 0x80, 0x00, 0x00], "f32", true), "1")
+check.eq("f32 tenth", show([0xcd, 0xcc, 0xcc, 0x3d], "f32", false), "0.1")
+check.eq("f32 tenth exact num", number([0xcd, 0xcc, 0xcc, 0x3d], "f32", false), 0.10000000149011612)
+check.eq("f32 pi", show([0xdb, 0x0f, 0x49, 0x40], "f32", false), "3.1415927")
+check.eq("f32 -2.5", show([0x00, 0x00, 0x20, 0xc0], "f32", false), "-2.5")
+check.eq("f32 max", show([0xff, 0xff, 0x7f, 0x7f], "f32", false), "3.4028235e38")
+check.eq("f32 least normal", show([0x00, 0x00, 0x80, 0x00], "f32", false), "1.1754944e-38")
+check.eq("f32 least subnormal", show([0x01, 0x00, 0x00, 0x00], "f32", false), "1e-45")
+check.eq("f32 largest subnormal", show([0xff, 0xff, 0x7f, 0x00], "f32", false), "1.1754942e-38")
+check.eq("f32 inf", show([0x00, 0x00, 0x80, 0x7f], "f32", false), "inf")
+check.eq("f32 -inf", show([0x00, 0x00, 0x80, 0xff], "f32", false), "-inf")
+check.eq("f32 nan", show([0x01, 0x00, 0x80, 0x7f], "f32", false), "nan")
+check.eq("f32 -0", show([0x00, 0x00, 0x00, 0x80], "f32", false), "-0")
+check.eq("f32 past 2^24", show([0x01, 0x00, 0x80, 0x4b], "f32", false), "16777218")
+check.eq("f32 big whole", show([0x00, 0x00, 0x80, 0x4f], "f32", false), "4294967300")
+
+check.eq("f64 one", show([0, 0, 0, 0, 0, 0, 0xf0, 0x3f], "f64", false), "1")
+check.eq("f64 tenth", show([0x9a, 0x99, 0x99, 0x99, 0x99, 0x99, 0xb9, 0x3f], "f64", false), "0.1")
+check.eq("f64 pi be", show([0x40, 0x09, 0x21, 0xfb, 0x54, 0x44, 0x2d, 0x18], "f64", true), "3.141592653589793")
+check.eq("f64 max", show([0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xef, 0x7f], "f64", false), "1.7976931348623157e308")
+check.eq("f64 least subnormal", show([1, 0, 0, 0, 0, 0, 0, 0], "f64", false), "5e-324")
+check.eq("f64 least normal", show([0, 0, 0, 0, 0, 0, 0x10, 0], "f64", false), "2.2250738585072014e-308")
+check.eq("f64 largest subnormal", show([0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x0f, 0], "f64", false), "2.225073858507201e-308")
+check.eq("f64 -0", show([0, 0, 0, 0, 0, 0, 0, 0x80], "f64", false), "-0")
+check.eq("f64 -0 num", 1 / number([0, 0, 0, 0, 0, 0, 0, 0x80], "f64", false), -math.INF)
+check.eq("f64 nan", show([1, 0, 0, 0, 0, 0, 0xf0, 0x7f], "f64", false), "nan")
+check.eq("f64 -inf", show([0, 0, 0, 0, 0, 0, 0xf0, 0xff], "f64", false), "-inf")
+check.eq("f64 -1.5", show([0, 0, 0, 0, 0, 0, 0xf8, 0xbf], "f64", false), "-1.5")
+
+check.eq("single rounds to even", value.single(16777217), 16777216)
+check.eq("single rounds up", value.single(16777219), 16777220)
+check.eq("single overflows", value.single(3.5e38), math.INF)
+check.eq("single tenth", value.single(0.1), 0.10000000149011612)
+
+var ls: []value.line = value.lines(bytes.of([1, 0, 0, 0]))
+check.eq("lines", ls.len, 10)
+check.eq("lines u32", ls[5].little, "1")
+check.eq("lines u32 be", ls[5].big, "16777216")
+check.eq("lines u64 short", ls[7].little, "")
