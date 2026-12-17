@@ -74,7 +74,7 @@ The parts that do not need the editor are in `hex/`, each a mevl file with its u
 `main.mevl` puts them in the editor, and `test/*.test` are its scripts for `mide ext test`, each beside the `.out` it should give.
 
 ```
-mevl run --use . test/unit/all.mevl     the unit tests, from the repository's root
+mide ext run test/unit/all.mevl         the unit tests
 mide ext test .                         the scripts, against their .out files
 mide ext dev .                          load it in your editor from the clone
 ```

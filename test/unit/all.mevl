@@ -1,4 +1,4 @@
-# every unit test: mevl run --use . test/unit/all.mevl, from the repository's root
+# every unit test: mide ext run test/unit/all.mevl
 
 use test.unit.check
 use test.unit.tones
