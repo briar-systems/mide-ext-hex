@@ -3,11 +3,11 @@ use std.math
 use test.unit.bytes
 use test.unit.check
 
-fun show(bs: []num, kind: str, big: bool) str do
+fun show(bs: []int, kind: str, big: bool) str do
     ret value.show(bytes.of(bs), value.named(kind), big)
 end
 
-fun number(bs: []num, kind: str, big: bool) num do
+fun number(bs: []int, kind: str, big: bool) num do
     ret value.number(bytes.of(bs), value.named(kind), big)
 end
 
@@ -22,7 +22,7 @@ check.eq("u32", show([0xff, 0xff, 0xff, 0xff], "u32", false), "4294967295")
 check.eq("i32", show([0xfe, 0xff, 0xff, 0xff], "i32", false), "-2")
 check.eq("i32 least", show([0x00, 0x00, 0x00, 0x80], "i32", false), "-2147483648")
 
-var max: []num = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]
+var max: []int = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]
 check.eq("u64 max", show(max, "u64", false), "18446744073709551615")
 check.eq("i64 -1", show(max, "i64", false), "-1")
 check.eq("i64 least", show([0, 0, 0, 0, 0, 0, 0, 0x80], "i64", false), "-9223372036854775808")
