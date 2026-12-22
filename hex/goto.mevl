@@ -37,8 +37,8 @@ fun parse(what: str, here: num, size: num) place do
     end
     var n: num = 0
     for i in 1..t.len do
-        var d: num = text.find(HEX, t[i])
-        if d == nil or d > base do
+        var d: int = text.find(HEX, t[i])
+        if d == 0 or d > base do
             ret place{ why: "{what} is not an offset" }
         end
         n = n * base + d - 1

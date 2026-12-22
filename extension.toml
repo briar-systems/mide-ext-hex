@@ -2,6 +2,5 @@ id      = "hex"
 name    = "Hex"
 version = "0.2.0"
 about   = "binary files in a view of offsets, hex bytes and text, read only as far as is shown"
-mide    = "0.3.0"
-api     = "1.1"
+mide    = "0.12.0"
 runs    = []

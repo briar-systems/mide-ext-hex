@@ -9,7 +9,7 @@ def pattern as {
     bytes:  str     # the bytes, any byte standing where one is wild
     wild:   []bool  # whether the byte at each position matches any byte
     anchor: str     # the longest streak of bytes that are not wild, found first
-    lead:   num     # where the anchor starts in the bytes, from 1
+    lead:   int     # where the anchor starts in the bytes, from 1
 }
 
 # what a person asked to look for
@@ -36,7 +36,7 @@ def state as {
 # a pattern from its bytes and which of them are wild
 fun make(bytes: str, wild: []bool) pattern do
     var p:      pattern = pattern{ bytes: bytes, wild: wild, lead: 1 }
-    var streak: num     = 0
+    var streak: int     = 0
     for i in 1..bytes.len do
         if wild[i] do
             streak = 0
@@ -77,9 +77,9 @@ fun hex(t: str) pattern do
             wild.push(true)
             cnt
         end
-        var hi: num = text.find(HEX, pair[1])
-        var lo: num = text.find(HEX, pair[2])
-        if hi == nil or lo == nil do
+        var hi: int = text.find(HEX, pair[1])
+        var lo: int = text.find(HEX, pair[2])
+        if hi == 0 or lo == 0 do
             ret nil
         end
         bytes = bytes + text.char((hi - 1) * 16 + lo - 1)
@@ -115,10 +115,10 @@ fun first(p: pattern, buf: str) num do
         end
         ret nil
     end
-    var from: num = p.lead
+    var from: int = p.lead
     for do
-        var hit: num = text.find(buf, p.anchor, from)
-        if hit == nil do
+        var hit: int = text.find(buf, p.anchor, from)
+        if hit == 0 do
             ret nil
         end
         var begin: num = hit - p.lead + 1

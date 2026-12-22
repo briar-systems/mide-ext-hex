@@ -7,7 +7,7 @@ use std.text
 
 def kind as {
     name: str
-    size: num
+    size: int
     form: str  # "u" unsigned, "i" signed, "f" float
 }
 
@@ -57,7 +57,7 @@ fun named(name: str) kind do
 end
 
 # the first size bytes, the most significant first, or nil when too few are left
-fun ordered(bytes: str, size: num, big: bool) []num do
+fun ordered(bytes: str, size: int, big: bool) []num do
     if bytes.len < size do
         ret nil
     end

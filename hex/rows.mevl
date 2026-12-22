@@ -66,12 +66,12 @@ fun hexnum(n: num, least: num = 1) str do
 end
 
 # a byte in two hex digits
-fun byte(b: num) str do
+fun byte(b: int) str do
     ret DIGITS[b // 16 + 1] + DIGITS[b % 16 + 1]
 end
 
 # what a byte shows as in the text: itself when it prints, else a dot
-fun char(b: num) str do
+fun char(b: int) str do
     if b >= 0x20 and b < 0x7f do
         ret text.char(b)
     end
@@ -85,7 +85,7 @@ fun make(bytes: str, at: num, width: num, digits: num) row do
         if i > width do
             brk
         end
-        var b: num = text.byte(bytes, i)
+        var b: int = text.byte(bytes, i)
         var t: str = tone.of(b)
         if i > 1 do
             r.hex.push(part{ text: gap(i) })

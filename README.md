@@ -2,7 +2,7 @@
 
 A hex view of binary files for [mide](https://github.com/briar-systems/mide). A file holding NUL bytes opens in it in place of a text document, and `Hex: Open File` opens any file in it. Each row is an offset, its bytes in hex, and the same bytes as ASCII. Rows are read from the file only as they come on screen, so a file of any size opens at once.
 
-It is read only, and needs mide 0.3.0 or later.
+It is read only, and needs mide 0.12.0 or later.
 
 ## The view
 
